@@ -554,6 +554,35 @@ defmodule Fude.CompileTest do
     end
   end
 
+  describe "a line through categories, in their order" do
+    # Months as text, newest last, as a query ordered by its date gives them.
+    @months [
+      %{month: "Dec 2025", revenue: 488},
+      %{month: "Jan 2026", revenue: 462},
+      %{month: "Feb 2026", revenue: 486}
+    ]
+
+    # The categories in the order the line goes through them.
+    defp path(%{"layers" => [layer], "scales" => %{"x" => %{"domain" => domain}}}),
+      do: Enum.map(layer["columns"]["x"], &Enum.at(domain, &1))
+
+    test "a line keeps the order of its rows" do
+      wire = compile!(Fude.line(@months, x: :month, y: :revenue))
+      assert wire["scales"]["x"]["domain"] == ["Dec 2025", "Jan 2026", "Feb 2026"]
+      assert path(wire) == ["Dec 2025", "Jan 2026", "Feb 2026"]
+    end
+
+    test "an area: the same" do
+      wire = compile!(Fude.area(@months, x: :month, y: :revenue))
+      assert path(wire) == ["Dec 2025", "Jan 2026", "Feb 2026"]
+    end
+
+    test "a sorted x goes in its sort" do
+      wire = compile!(Fude.line(@months, x: [field: :month, sort: :"-y"], y: :revenue))
+      assert path(wire) == ["Dec 2025", "Feb 2026", "Jan 2026"]
+    end
+  end
+
   test "a bar sums the rows of its category and color" do
     wire = compile!(Fude.bar(@sales, x: :region, y: :revenue, color: :channel))
     {_heads, rows} = Compile.table(wire)
