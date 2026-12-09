@@ -117,6 +117,10 @@ and Fude follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A line or an area over categories goes through them in their order, the
+  rows' or the channel's sort. It sorted its rows by x first, so text such as
+  "Dec 2025", "Jan 2026" came out alphabetically and the line went from
+  "Dec 2025" to "Feb 2026".
 - Several text columns stood on one another; they stand side by side, in
   the order of their layers.
 - Bars colored by their own categories were stacks of one segment: each

@@ -1106,13 +1106,25 @@ defmodule Fude.Compile do
     color = layer.channels[:color]
     stack = if kind == :area, do: stack_mode(y, color, :area), else: false
 
-    rows = Enum.sort_by(rows, &sort_key(&1[:x]))
+    # Categories keep their order, the rows' as they came or the channel's
+    # sort, and the line goes through them in it; numbers and times go in
+    # their own order.
+    {rows, x_scale} =
+      case x_type(x, data) do
+        :category ->
+          band = band(x, data, rows, :x, layer.channels)
+          {along(rows, band["domain"]), Map.put(band, "type", "point")}
+
+        type ->
+          {Enum.sort_by(rows, &sort_key(&1[:x])), {:continuous, type}}
+      end
+
     {rows, y_extent} = stack(rows, :x, stack, series(rows, color))
 
     x_scale =
-      case x_type(x, data) do
-        :category -> band(x, data, rows, :x, layer.channels) |> Map.put("type", "point")
-        type -> continuous(x, data, rows, :x, type)
+      case x_scale do
+        {:continuous, type} -> continuous(x, data, rows, :x, type)
+        band -> band
       end
 
     zero = kind == :area or (y.scale && y.scale[:zero]) == true
@@ -1388,6 +1400,12 @@ defmodule Fude.Compile do
   defp position(axis, false), do: Atom.to_string(axis)
   defp position(:x, true), do: "y"
   defp position(:y, true), do: "x"
+
+  # The rows in the order of the categories of x, a row without one last.
+  defp along(rows, domain) do
+    place = domain |> Enum.with_index() |> Map.new()
+    Enum.sort_by(rows, &Map.get(place, &1[:x], map_size(place)))
+  end
 
   defp sort_key(nil), do: {1, 0}
   defp sort_key(value), do: {0, value}
