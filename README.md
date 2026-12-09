@@ -49,7 +49,7 @@ Fude requires Elixir 1.18+, Phoenix 1.7.14 or 1.8, and LiveView 1.1+.
 Add it to your dependencies in `mix.exs`:
 
 ```elixir
-{:fude, "~> 0.8"}
+{:fude, "~> 0.9"}
 ```
 
 Install the dependency and set up the LiveView hook and stylesheet:
